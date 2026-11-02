@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-     "dev": "node server.js"
+    "dev": "node server.js",
+    "test": "node --test routes/*.test.js",
+    "verify:google": "node verifyGoogleApis.js"
   
   },
   "keywords": [],

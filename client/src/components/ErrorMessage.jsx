@@ -1,12 +1,7 @@
-function ErrorMessage({ message }) {
-  if (!message) return null;
+import { FiAlertCircle } from "react-icons/fi";
 
-  return (
-    <div className="error-message">
-      <h3>⚠️ Oops!</h3>
-      <p>{message}</p>
-    </div>
-  );
+function ErrorMessage({ message }) {
+  return <div className="error-message" role="alert"><FiAlertCircle aria-hidden="true" />{message}</div>;
 }
 
 export default ErrorMessage;

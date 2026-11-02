@@ -1,8 +1,11 @@
 function Loading() {
   return (
-    <div className="loading-container">
-      <div className="loader"></div>
-      <p>Loading weather...</p>
+    <div className="loading-grid" role="status" aria-label="Loading weather">
+      <div className="card skeleton skeleton-hero" />
+      <div className="card skeleton skeleton-insights" />
+      <div className="card skeleton skeleton-hourly" />
+      <div className="card skeleton skeleton-rain" />
+      <span className="sr-only">Loading weather...</span>
     </div>
   );
 }

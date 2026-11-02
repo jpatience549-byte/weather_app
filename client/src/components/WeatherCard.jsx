@@ -1,74 +1,69 @@
-import {
-  WiDaySunny,
-  WiCloud,
-  WiRain,
-  WiSnow,
-  WiThunderstorm,
-  WiHumidity,
-  WiStrongWind,
-  WiThermometer,
-  WiBarometer,
-} from "react-icons/wi";
+import { FiMapPin, FiEye, FiDroplet, FiCloudRain, FiWind, FiThermometer, FiAlertTriangle, FiInfo } from "react-icons/fi";
+import { WiBarometer, WiHumidity, WiStrongWind } from "react-icons/wi";
+import WeatherIcon from "./WeatherIcon";
+import { currentAdvice, direction, localDay, localTime, temperature, weatherKind, windSpeed } from "../weatherUtils";
 
-function getWeatherIcon(description = "") {
-  const text = description.toLowerCase();
+const adviceIcons = {
+  heat: FiDroplet,
+  rain: FiCloudRain,
+  storm: FiAlertTriangle,
+  snow: FiThermometer,
+  cold: FiThermometer,
+  wind: FiWind,
+  mild: FiInfo,
+};
 
-  if (text.includes("cloud")) return <WiCloud className="weather-main-icon" />;
-  if (text.includes("rain")) return <WiRain className="weather-main-icon" />;
-  if (text.includes("snow")) return <WiSnow className="weather-main-icon" />;
-  if (text.includes("storm") || text.includes("thunder"))
-    return <WiThunderstorm className="weather-main-icon" />;
+const countryName = (code) => {
+  if (!code) return "";
+  try { return new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code; }
+  catch { return code; }
+};
 
-  return <WiDaySunny className="weather-main-icon" />;
-}
-
-function WeatherCard({ weather }) {
-  if (!weather) return null;
+function WeatherCard({ weather, unit, windUnit, now }) {
+  const kind = weatherKind(weather.code);
+  const place = [weather.city, countryName(weather.country)].filter(Boolean).join(", ");
+  const visibility = typeof weather.visibility === "number"
+    ? `${(weather.visibility / 1000).toFixed(weather.visibility % 1000 ? 1 : 0)} km`
+    : "Unavailable";
+  const wind = windSpeed(weather.windSpeed, unit, windUnit);
+  const from = direction(weather.windDirection);
+  const advice = currentAdvice(weather, now);
+  const AdviceIcon = adviceIcons[advice.kind];
 
   return (
-    <div className="weather-card">
-      <div className="weather-header">
-        {getWeatherIcon(weather.description)}
-
-        <h2 className="city-name">
-          📍 {weather.city}
-        </h2>
-
-        <h1 className="temperature">
-          {Math.round(weather.temperature)}°
-        </h1>
-
-        <p className="description">
-          {weather.description}
-        </p>
+    <section id="overview" className={"card hero-card hero-" + kind + (weather.icon.endsWith("n") ? " hero-night" : "")} aria-labelledby="current-title">
+      <div className="hero-scrim" />
+      <div className="hero-content">
+        <div className="hero-topline">
+          <div>
+            <h1 id="current-title"><FiMapPin aria-hidden="true" /> {place}</h1>
+            <p>{localDay(now, weather.timezone, {
+              weekday: "long", day: "numeric", month: "long", year: "numeric",
+            })}</p>
+          </div>
+          <div className="local-clock"><span>Local time</span><strong>{localTime(now, weather.timezone)}</strong></div>
+        </div>
+        <div className="hero-condition">
+          <WeatherIcon code={weather.code} icon={weather.icon} className="hero-weather-icon" />
+          <div>
+            <div className="hero-temperature">{temperature(weather.temperature, unit)}<span>{unit}</span></div>
+            <h2>{weather.description}</h2>
+            <p>Feels like {temperature(weather.feelsLike, unit)}{unit}</p>
+          </div>
+        </div>
+        <div className="hero-advice">
+          <span className="hero-advice-icon"><AdviceIcon aria-hidden="true" /></span>
+          <p>{advice.text}</p>
+        </div>
+        <div className="hero-metrics">
+          <div><WiHumidity aria-hidden="true" /><span>Humidity<strong>{typeof weather.humidity === "number" ? weather.humidity + "%" : "Unavailable"}</strong></span></div>
+          <div><WiStrongWind aria-hidden="true" /><span>Wind<strong>{wind}{from && <small> {from}</small>}</strong></span></div>
+          <div><FiEye aria-hidden="true" /><span>Visibility<strong>{visibility}</strong></span></div>
+          <div><WiBarometer aria-hidden="true" /><span>Pressure<strong>{typeof weather.pressure === "number" ? weather.pressure + " hPa" : "Unavailable"}</strong></span></div>
+        </div>
+        {weather.currentIncludesGoogle && <p className="weather-attribution">Source: Includes weather data from Google</p>}
       </div>
-
-      <div className="weather-details">
-        <div className="detail-box">
-          <WiThermometer className="detail-icon" />
-          <span>Feels Like</span>
-          <h3>{Math.round(weather.feelsLike)}°C</h3>
-        </div>
-
-        <div className="detail-box">
-          <WiHumidity className="detail-icon" />
-          <span>Humidity</span>
-          <h3>{weather.humidity}%</h3>
-        </div>
-
-        <div className="detail-box">
-          <WiStrongWind className="detail-icon" />
-          <span>Wind Speed</span>
-          <h3>{weather.windSpeed} m/s</h3>
-        </div>
-
-        <div className="detail-box">
-          <WiBarometer className="detail-icon" />
-          <span>Pressure</span>
-          <h3>{weather.pressure} hPa</h3>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 
